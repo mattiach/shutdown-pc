@@ -1,0 +1,200 @@
+/* 00-overview rendered at two sizes: wide (1920x1080), the three steps side by
+   side, and, through the media query at the end, square (1200x1200). */
+:root {
+  --ink: #141a2e;
+  --soft: #5b6478;
+  --card: rgb(255 255 255 / 0.72);
+  --line: rgb(20 26 46 / 0.08);
+  --blue: #4f7cff;
+  --violet: #7b61ff;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 40px;
+  width: 100vw;
+  height: 100vh;
+  padding: 56px 88px 64px;
+  overflow: hidden;
+  font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(55% 70% at 88% 12%, #dfe7ff, transparent 70%),
+    radial-gradient(50% 65% at 6% 96%, #ece6ff, transparent 70%),
+    #f6f7fb;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand img {
+  width: 44px;
+  height: 44px;
+}
+.chip {
+  padding: 10px 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--soft);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+main {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 40px;
+  min-height: 0;
+  text-align: center;
+}
+h1 {
+  margin-bottom: 10px;
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.sub {
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+/* The captures are shown at their real size (150% DPI), so they stay sharp. */
+.shot {
+  display: block;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 30px 60px -18px rgb(20 26 60 / 0.45);
+}
+
+/* Set -> countdown -> PC off. */
+.flow {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  justify-content: center;
+}
+.step {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+.step p {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 600;
+}
+.step p b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--violet), var(--blue));
+  border-radius: 50%;
+}
+.arrow {
+  margin-top: 54px;
+  color: var(--blue);
+}
+.arrow svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 2.5;
+}
+/* A switched-off screen, same height as the captures. */
+.off {
+  display: grid;
+  place-content: center;
+  gap: 22px;
+  justify-items: center;
+  width: 380px;
+  height: 601px;
+  font-size: 30px;
+  font-weight: 600;
+  color: #e5e7eb;
+  background: radial-gradient(70% 50% at 50% 40%, #23242b, #0c0c10);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.2),
+    0 30px 60px -18px rgb(20 26 60 / 0.45);
+}
+.off svg {
+  width: 120px;
+  height: 120px;
+  color: #f87171;
+  stroke-width: 1.6;
+}
+.off small {
+  font-size: 22px;
+  font-weight: 400;
+  color: #9ca3af;
+}
+
+/* Square: the two captures overlap diagonally, the off screen is dropped. */
+@media (aspect-ratio < 1.2) {
+  body {
+    gap: 28px;
+    padding: 48px 56px 56px;
+  }
+  main {
+    gap: 32px;
+  }
+  h1 {
+    margin-bottom: 8px;
+    font-size: 58px;
+  }
+  .sub {
+    font-size: 26px;
+  }
+  .flow {
+    position: relative;
+    display: block;
+  }
+  .arrow,
+  .step:last-child,
+  .step p {
+    display: none;
+  }
+  .step {
+    position: absolute;
+  }
+  .step:first-child {
+    top: 0;
+    left: 40px;
+  }
+  .step:nth-child(3) {
+    right: 40px;
+    bottom: 0;
+  }
+}

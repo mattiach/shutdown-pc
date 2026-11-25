@@ -1,0 +1,42 @@
+# Push a tag matching the version in Cargo.toml (for example v1.0.1) to build the portable exe, the setup
+# exe and the MSI, and publish them as a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches Cargo.toml
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match Cargo.toml version $v" }
+
+      - name: Test
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo test --locked
+
+      - name: Install NSIS and WiX
+        run: |
+          choco install nsis -y --no-progress
+          dotnet tool install --global wix --version 5.0.2
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.dotnet\tools"
+
+      - name: Build
+        run: powershell -ExecutionPolicy Bypass -File scripts\release.ps1
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = (Get-ChildItem target\dist).FullName
+          gh release create $env:GITHUB_REF_NAME @files --title "Shutdown Timer $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
