@@ -19,7 +19,7 @@ the window, and nothing happens.
 - Any time up to 99:59: click a field to type, scroll over it or drag it up and down. The arrows step hours
   by 1 and minutes by 5.
 - Countdown ring with the time left. Time spent in sleep or hibernation counts too.
-- English and Italian, picked from the Windows language.
+- 16 languages (cs, de, el, en, es, fi, fr, hu, it, nl, pl, pt, ru, sv, tr, uk), picked from the Windows language; English otherwise.
 - Acrylic background on Windows 11 22H2 and later, a plain dark one elsewhere.
 - One small exe, no background service, no network access.
 

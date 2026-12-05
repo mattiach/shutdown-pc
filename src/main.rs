@@ -8,45 +8,8 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
 
-struct Txt {
-    title: &'static str,
-    hours: &'static str,
-    minutes: &'static str,
-    start: &'static str,
-    cancel: &'static str,
-    shutdown_in: &'static str,
-    failed: &'static str,
-    warning: &'static str,
-}
-
-const EN: Txt = Txt {
-    title: "Shutdown Timer",
-    hours: "hours",
-    minutes: "minutes",
-    start: "Start timer",
-    cancel: "Cancel",
-    shutdown_in: "PC will shut down in",
-    failed: "Shutdown failed",
-    warning: "Forced shutdown: unsaved work will be lost.\nClosing this window cancels the timer.",
-};
-
-const IT: Txt = Txt {
-    title: "Timer Spegnimento",
-    hours: "ore",
-    minutes: "minuti",
-    start: "Avvia timer",
-    cancel: "Annulla",
-    shutdown_in: "Il PC si spegnerà tra",
-    failed: "Spegnimento non riuscito",
-    warning: "Spegnimento forzato: il lavoro non salvato andrà perso.\nChiudere questa finestra annulla il timer.",
-};
-
-fn pick_lang(locale: Option<&str>) -> &'static Txt {
-    match locale {
-        Some(l) if l.to_ascii_lowercase().starts_with("it") => &IT,
-        _ => &EN,
-    }
-}
+mod lang;
+use lang::Txt;
 
 fn fmt_hms(secs: u64) -> String {
     format!("{:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
@@ -318,7 +281,7 @@ impl eframe::App for App {
 }
 
 fn main() -> eframe::Result {
-    let t = pick_lang(sys_locale::get_locale().as_deref());
+    let t = lang::pick(sys_locale::get_locale().as_deref());
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(t.title)
@@ -367,12 +330,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn lang_and_format() {
-        assert_eq!(pick_lang(Some("it-IT")).start, IT.start);
-        assert_eq!(pick_lang(Some("it-CH")).start, IT.start);
-        assert_eq!(pick_lang(Some("en-US")).start, EN.start);
-        assert_eq!(pick_lang(Some("de-DE")).start, EN.start);
-        assert_eq!(pick_lang(None).start, EN.start);
+    fn format() {
         assert_eq!(fmt_hms(0), "00:00:00");
         assert_eq!(fmt_hms(3661), "01:01:01");
         assert_eq!(fmt_hms(99 * 3600 + 59 * 60), "99:59:00");

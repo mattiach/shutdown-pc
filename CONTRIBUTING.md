@@ -60,8 +60,14 @@ try the full flow, set a 1 minute timer and save your work first.
 
 ## New version
 
-1. Set `version` in `Cargo.toml`, run `cargo build` so `Cargo.lock` follows, and commit.
-2. Tag the commit and push the tag:
+1. Bump the version (`Cargo.toml` and `Cargo.lock`), then commit and push:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.0.1
+   git add . ; git commit -m "chore: release v1.0.1" ; git push
+   ```
+
+2. Tag that commit and push the tag:
 
    ```powershell
    git tag v1.0.1
