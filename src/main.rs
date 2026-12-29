@@ -30,15 +30,17 @@ fn wait_until(end: Instant, cancel: &Receiver<()>) -> bool {
     }
 }
 
-fn shutdown_now() -> Result<(), String> {
+fn shutdown_command() -> Command {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     // Absolute path: never resolve `shutdown` through the search path.
     let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
-    let status = Command::new(format!(r"{root}\System32\shutdown.exe"))
-        .args(["/s", "/f", "/t", "0"])
-        .creation_flags(CREATE_NO_WINDOW)
-        .status()
-        .map_err(|e| e.to_string())?;
+    let mut cmd = Command::new(format!(r"{root}\System32\shutdown.exe"));
+    cmd.args(["/p", "/f"]).creation_flags(CREATE_NO_WINDOW);
+    cmd
+}
+
+fn shutdown_now() -> Result<(), String> {
+    let status = shutdown_command().status().map_err(|e| e.to_string())?;
     if status.success() { Ok(()) } else { Err(status.to_string()) }
 }
 
@@ -275,6 +277,7 @@ impl eframe::App for App {
                     ui.label(RichText::new(e).size(13.0).color(DANGER));
                 }
                 ui.label(RichText::new(t.warning).size(11.5).color(Color32::from_gray(120)));
+                ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).size(10.0).color(Color32::from_gray(100)));
             });
         });
     }
@@ -334,6 +337,15 @@ mod tests {
         assert_eq!(fmt_hms(0), "00:00:00");
         assert_eq!(fmt_hms(3661), "01:01:01");
         assert_eq!(fmt_hms(99 * 3600 + 59 * 60), "99:59:00");
+    }
+
+    #[test]
+    fn shutdown_command_requests_forced_power_off() {
+        let cmd = shutdown_command();
+        let program = std::path::Path::new(cmd.get_program());
+        assert!(program.is_absolute());
+        assert!(program.ends_with(r"System32\shutdown.exe"));
+        assert!(cmd.get_args().eq(["/p", "/f"]));
     }
 
     #[test]

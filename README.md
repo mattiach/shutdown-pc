@@ -25,9 +25,12 @@ the window, and nothing happens.
 
 ## How it works
 
-When the countdown ends, the app runs `%SystemRoot%\System32\shutdown.exe /s /f /t 0`. The shutdown is
+When the countdown ends, the app runs `%SystemRoot%\System32\shutdown.exe /p /f`. The shutdown is
 **forced**: open programs are closed without asking, so unsaved work is lost. The timer lives in the app
 window: closing it, or pressing Cancel, stops the timer.
+
+`/p` asks Windows for a full power-off. Earlier versions used `/s`, which on one test PC was followed by a black
+screen at the next start after several hours off.
 
 ## Install
 

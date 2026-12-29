@@ -45,6 +45,8 @@ All build outputs go to `target\` (ignored by git).
 | `shutdown-timer-<version>-setup.exe`    | NSIS installer, with Start menu shortcut and uninstaller |
 | `shutdown-timer-<version>-x64.msi`      | Same install as an MSI, for deployment tools |
 
+The app also displays this version in its footer; Cargo supplies it from `Cargo.toml` at build time.
+
 Set `MAKENSIS` if NSIS is not in `C:\Program Files (x86)\NSIS`.
 
 ## Checks before a pull request
@@ -55,8 +57,8 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-The shutdown itself is not tested: `cargo test` covers the timer and the formatting, never `shutdown.exe`. To
-try the full flow, set a 1 minute timer and save your work first.
+The shutdown itself is not tested: `cargo test` covers the timer, the formatting and the arguments of the
+shutdown command, but never runs `shutdown.exe`. To try the full flow, set a 1 minute timer and save your work first.
 
 ## New version
 
